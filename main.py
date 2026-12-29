@@ -3,44 +3,63 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # variables
-I = 0.01 #moment of inertia
+I = np.array([0.01,0.02,0.03]) #moment of inertia
+
 t = 0.00 #current time
 dt = 0.01 #delta time in seconds
-runtime = 15#seconds
+runtime = 15 #seconds
+
 theta = 0.0 #rads
 target_theta = math.pi
-angular_velocity = 0.0 #rads/sec
-angular_acceleration = 0.0
-torque = 0
+
+omega_x = .05
+omega_y = 5.0
+omega_z = 0
+omega = np.array([omega_x,omega_y,omega_z]) #rads/sec
+
+alpha_x = 0
+alpha_y = 0
+alpha_z = 0
+alpha = np.array([alpha_x,alpha_y,alpha_z])
+
+torque = np.array([0.0,0.0,0.0])
 max_torque = .01 #N*m
 
 Kp = .08
 Kd = .07
 
-#lists
+# lists
 time_history = []
 theta_history = []
 omega_history = []
 
+
 while t <= runtime:
-    error = target_theta - theta
-    torque = (error * Kp) - (angular_velocity * Kd)
-    torque = np.clip(torque, -max_torque, max_torque)
-    angular_acceleration = torque/I
-    angular_velocity = angular_velocity + (angular_acceleration)*dt
-    theta = theta + (angular_velocity)*dt
+    # error = target_theta - theta
+
+    # torque = (error * Kp) - (omega * Kd)
+    # torque = np.clip(torque, -max_torque, max_torque)
+
+    alpha = (torque - np.cross(omega, (I*omega)))/I
+
+    omega = omega + (alpha)*dt
+    theta = theta + (omega)*dt
+
     time_history.append(t)
     theta_history.append(theta)
-    omega_history.append(angular_velocity)
+    omega_history.append(omega)
     t = t + dt
 
-plt.plot(time_history, theta_history, label = "Measured theta")
-plt.axhline(y=target_theta, color='r', linestyle='--', label='Target theta')
+omega_history = np.array(omega_history)
+plt.plot(time_history, omega_history[:, 0], label="omega_x")
+plt.plot(time_history, omega_history[:, 1], label="omega_y")
+plt.plot(time_history, omega_history[:, 2], label="omega_z")
+# plt.axhline(y=target_theta, color='r', linestyle='--', label='Target theta')
 plt.xlabel("Time (s)")
 
-plt.ylabel("Theta (rads)")
+plt.ylabel("Angular Velocity (rad/s)")
 
-plt.title("1D PD Attitude Control")
+plt.title("Torque Free Tumble (Tennis Racket Theorem)")
 plt.legend()
 plt.grid()
 plt.show()
